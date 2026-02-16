@@ -1,0 +1,45 @@
+{% extends "courses/base.html" %}
+{% block content %}
+<div class="container mt-5">
+    <div class="row">
+        <div class="col-md-9">
+            <h2>{{ module.title }}</h2>
+            {% if module.duration %}
+                <p class="text-muted">⏱️ {{ module.duration }}</p>
+            {% endif %}
+
+            {% if is_enrolled and video_url %}
+                <!-- ✅ VIDEO PLAYS HERE -->
+                <video controls class="w-100" style="max-height: 500px;">
+                    <source src="{{ video_url }}" type="video/mp4">
+                    Browser doesn't support video.
+                </video>
+            {% elif is_enrolled %}
+                <!-- ⚠️ No video uploaded -->
+                <div class="alert alert-warning text-center p-5">
+                    <h4>📹 Video Coming Soon</h4>
+                </div>
+            {% else %}
+                <!-- 🔒 Not enrolled -->
+                <div class="alert alert-info text-center p-5">
+                    <h4>🔒 Enroll to Watch</h4>
+                    <a href="{% url 'courses:course_detail' course.slug %}#enroll" 
+                       class="btn btn-primary">Enroll Now</a>
+                </div>
+            {% endif %}
+        </div>
+        <div class="col-md-3">
+            <div class="card">
+                <div class="card-body">
+                    <p>Module {{ module.order }} / {{ course.modules.count }}</p>
+                    {% if is_enrolled %}
+                        <span class="badge bg-success">✅ Access Granted</span>
+                    {% else %}
+                        <span class="badge bg-warning">🔒 Enroll First</span>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

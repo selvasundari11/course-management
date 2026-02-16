@@ -1,0 +1,59 @@
+{% extends "courses/base.html" %}
+
+{% block title %}
+    Home - Learnify
+{% endblock %}
+
+{% block content %}
+
+<!-- Welcome Section -->
+<div class="row mb-4">
+    <div class="col-md-12 text-center">
+        <h1 class="mb-2">Welcome to Learners</h1>
+        <p class="lead">Learn new skills from expert instructors</p>
+    </div>
+</div>
+
+<!-- Courses Section -->
+<div class="row">
+    {% for course in courses %}
+        <div class="col-md-4 mb-4">
+            <div class="card h-100 shadow-sm">
+
+                {% if course.thumbnail %}
+                    <img src="{{ course.thumbnail.url }}" 
+                         class="card-img-top" 
+                         alt="{{ course.title }}">
+                {% endif %}
+
+                <div class="card-body d-flex flex-column">
+                    <h5 class="card-title">{{ course.title }}</h5>
+
+                    <p class="card-text">
+                        {{ course.description|truncatewords:15 }}
+                    </p>
+
+                    <p class="text-primary fw-bold fs-5">
+                        ₹{{ course.price }}
+                    </p>
+
+                    <div class="mt-auto">
+                        <a href="{% url 'courses:course_detail' course.slug %}" 
+                           class="btn btn-primary w-100">
+                            View Course
+                        </a>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    {% empty %}
+        <div class="col-12">
+            <div class="alert alert-info text-center">
+                No courses available.
+            </div>
+        </div>
+    {% endfor %}
+</div>
+
+{% endblock %}

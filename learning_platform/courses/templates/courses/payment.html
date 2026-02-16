@@ -1,0 +1,104 @@
+<!-- courses/templates/courses/payment.html -->
+{% extends "courses/base.html" %}
+
+{% block title %}Pay for {{ course.title }}{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow-sm">
+                <div class="card-body text-center p-5">
+                    <h2 class="mb-4">💳 Complete Payment</h2>
+                    <div class="mb-4">
+                        <h3 class="text-primary">₹{{ amount }}</h3>
+                        <h5 class="text-muted">{{ course.title }}</h5>
+                    </div>
+                    
+                    {% if messages %}
+                        {% for message in messages %}
+                            <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+                        {% endfor %}
+                    {% endif %}
+
+                    <!-- Test Payment Button (No Razorpay needed) -->
+                    <form method="post" action="{% url 'courses:verify_payment' %}">
+                        {% csrf_token %}
+                        <input type="hidden" name="course_id" value="{{ course.id }}">
+                        <input type="hidden" name="razorpay_order_id" value="test_order_{{ course.id }}">
+                        <input type="hidden" name="razorpay_payment_id" value="test_payment_{{ course.id }}">
+                        
+                        <button type="submit" class="btn btn-success btn-lg w-100">
+                            ✅ TEST PAYMENT - Enroll Now (₹{{ amount }})
+                        </button>
+                    </form>
+                    
+                    <hr class="my-4">
+                    <a href="{% url 'courses:course_detail' course.slug %}" class="btn btn-outline-secondary w-100">
+                        ← Back to Course
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+
+
+{% comment %} 
+{% extends "courses/base.html" %}
+
+{% block title %}Pay for {{ course.title }}{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card shadow-sm">
+                <div class="card-body text-center p-5">
+                    <h2>🛒 Complete Payment</h2>
+                    <h4 class="text-primary mt-3">₹{{ amount }}</h4>
+                    <p class="text-muted">{{ course.title }}</p>
+                    
+                    <form action="{% url 'courses:verify_payment' %}" method="post" id="payment-form">
+                        {% csrf_token %}
+                        <input type="hidden" name="order_id" value="{{ order_id }}">
+                        <input type="hidden" name="course_id" value="{{ course.id }}">
+                        
+                        <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+                        <button type="button" id="rzp-button" class="btn btn-success btn-lg w-100 mt-4">
+                            Pay ₹{{ amount }} Now
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+var options = {
+    "key": "{{ RAZORPAY_KEY_ID }}", 
+    "amount": "{{ amount|floatformat:0 }}00", 
+    "currency": "INR",
+    "name": "Learners",
+    "description": "{{ course.title }}",
+    "order_id": "{{ order_id }}",
+    "handler": function (response){
+        document.getElementById('payment-form').submit();
+    },
+    "prefill": {
+        "name": "{{ user.get_full_name|default:user.username }}",
+    },
+    "theme": {
+        "color": "#3399cc"
+    }
+};
+var rzp = new Razorpay(options);
+document.getElementById('rzp-button').onclick = function(e){
+    rzp.open();
+    e.preventDefault();
+}
+</script>
+{% endblock %} {% endcomment %}

@@ -1,0 +1,161 @@
+{% extends "courses/base.html" %}
+
+{% block title %}{{ course.title }}{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card shadow-sm mb-4">
+                {% if course.thumbnail %}
+                    <img src="{{ course.thumbnail.url }}" class="card-img-top" alt="{{ course.title }}">
+                {% endif %}
+                <div class="card-body">
+                    <h1>{{ course.title }}</h1>
+                    <p class="text-muted">Category: {{ course.category.name }}</p>
+                    <p>{{ course.description }}</p>
+                </div>
+            </div>
+
+            <!-- Course Modules -->
+            <div class="card">
+                <div class="card-header">
+                    <h5>📚 Modules ({{ course.modules.count }})</h5>
+                </div>
+                <div class="card-body">
+                    {% for module in course.modules.all %}
+                        <div class="d-flex justify-content-between p-3 border-bottom">
+                            <div>
+                                <strong>{{ module.title }}</strong>
+                                {% if module.duration %}<small class="text-muted"> • {{ module.duration }}</small>{% endif %}
+                            </div>
+                            {% if is_enrolled %}
+                                <a href="{% url 'courses:module_detail' course.slug module.id %}" class="btn btn-sm btn-primary">Watch</a>
+                            {% else %}
+                                <span class="badge bg-secondary">🔒 Locked</span>
+                            {% endif %}
+                        </div>
+                    {% empty %}
+                        <p class="text-muted">No modules yet.</p>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <!-- PAYMENT SECTION - RIGHT SIDE -->
+        <div class="col-md-4">
+            <div class="card sticky-top" style="top: 20px;">
+                <div class="card-body text-center p-4">
+                    {% if is_enrolled %}
+                        <div class="alert alert-success mb-3">
+                            ✅ <strong>Enrolled Successfully!</strong><br>
+                            Progress: {{ progress }}%
+                        </div>
+                        <a href="{% url 'courses:dashboard' %}" class="btn btn-success w-100">Go to Dashboard</a>
+                    {% else %}
+                        <!-- 🔥 PAYMENT BUTTON -->
+                        <div class="mb-4">
+                            <h4 class="text-primary mb-3">💳 Enroll Now</h4>
+                            <h2 class="text-primary fw-bold mb-3">₹{{ course.price }}</h2>
+                            
+                            {% if user.is_authenticated %}
+                                {% if course.price > 0 %}
+                                    <a href="{% url 'courses:enroll_course' course.slug %}" class="btn btn-success btn-lg w-100 mb-2">
+                                        🛒 Pay ₹{{ course.price }} & Enroll
+                                    </a>
+                                {% else %}
+                                    <a href="{% url 'courses:enroll_course' course.slug %}" class="btn btn-success btn-lg w-100">
+                                        🎉 Enroll Free Course
+                                    </a>
+                                {% endif %}
+                            {% else %}
+                                <a href="{% url 'login' %}" class="btn btn-primary btn-lg w-100 mb-2">Login to Enroll</a>
+                            {% endif %}
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+
+
+{% comment %} {% extends "courses/base.html" %}
+
+{% block title %}{{ course.title }}{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card shadow-sm">
+                {% if course.thumbnail %}
+                    <img src="{{ course.thumbnail.url }}" class="card-img-top" alt="{{ course.title }}">
+                {% endif %}
+                <div class="card-body">
+                    <h1 class="card-title">{{ course.title }}</h1>
+                    <p class="text-muted">{{ course.category.name }}</p>
+                    <p>{{ course.description }}</p>
+                    <p class="text-primary fw-bold fs-3">₹{{ course.price }}</p>
+                </div>
+            </div>
+
+            <!-- Modules List -->
+            <div class="card mt-4">
+                <div class="card-header">
+                    <h5>📚 Course Modules ({{ course.modules.count }})</h5>
+                </div>
+                <div class="card-body">
+                    {% for module in course.modules.all %}
+                        <div class="d-flex justify-content-between align-items-center p-3 border-bottom">
+                            <div>
+                                <h6>{{ module.title }}</h6>
+                                <small class="text-muted">{{ module.duration }}</small>
+                            </div>
+                            {% if is_enrolled %}
+                                <a href="{% url 'courses:module_detail' course.slug module.id %}" 
+                                   class="btn btn-sm btn-outline-primary">Watch</a>
+                            {% else %}
+                                <span class="badge bg-secondary">🔒 Locked</span>
+                            {% endif %}
+                        </div>
+                    {% empty %}
+                        <p>No modules available.</p>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card sticky-top" style="top: 20px;">
+                <div class="card-body text-center">
+                    {% if is_enrolled %}
+                        <div class="mb-3">
+                            <div class="progress mb-2">
+                                <div class="progress-bar bg-success" style="width: {{ progress }}%;">
+                                    {{ progress }}% Complete
+                                </div>
+                            </div>
+                        </div>
+                        <a href="{% url 'courses:dashboard' %}" class="btn btn-success w-100 mb-2">Go to Dashboard</a>
+                    {% else %}
+                        <h5 class="text-primary mb-3">Enroll Now</h5>
+                        <p class="text-primary fw-bold fs-4 mb-3">₹{{ course.price }}</p>
+                        <a href="{% url 'courses:enroll_course' course.slug %}" 
+                           class="btn btn-success w-100 mb-2">
+                            Enroll Now
+                        </a>
+                        {% if not user.is_authenticated %}
+                            <p class="text-muted small">Login required to enroll</p>
+                        {% endif %}
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %} {% endcomment %}
+
+

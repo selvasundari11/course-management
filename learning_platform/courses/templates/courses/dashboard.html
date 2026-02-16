@@ -1,0 +1,58 @@
+{% extends "courses/base.html" %}
+
+{% block title %}
+    Dashboard
+{% endblock %}
+
+{% block content %}
+
+<h2 class="mb-4">My Dashboard</h2>
+
+<div class="row">
+    {% for enrollment in enrollments %}
+        <div class="col-md-6 mb-4">
+            <div class="card h-100 shadow-sm">
+
+                <div class="card-body">
+                    <h5 class="card-title mb-3">
+                        {{ enrollment.course.title }}
+                    </h5>
+
+                    <div class="progress mb-2">
+                        <div class="progress-bar" 
+                             role="progressbar" 
+                             style="width: {{ enrollment.progress }}%;" 
+                             aria-valuenow="{{ enrollment.progress }}" 
+                             aria-valuemin="0" 
+                             aria-valuemax="100">
+                            {{ enrollment.progress }}%
+                        </div>
+                    </div>
+
+                    <small class="text-muted">
+                        Enrolled on {{ enrollment.enrolled_at|date:"M d, Y" }}
+                    </small>
+                </div>
+
+                <div class="card-footer text-end">
+                    <a href="{% url 'courses:course_detail' enrollment.course.slug %}" 
+                       class="btn btn-outline-primary">
+                        Continue Learning
+                    </a>
+                </div>
+
+            </div>
+        </div>
+    {% empty %}
+        <div class="col-12">
+            <div class="alert alert-info text-center">
+                No enrolled courses yet.
+                <a href="{% url 'courses:course_list' %}" class="btn btn-primary mt-2">
+                    Browse Courses
+                </a>
+            </div>
+        </div>
+    {% endfor %}
+</div>
+
+{% endblock %}
